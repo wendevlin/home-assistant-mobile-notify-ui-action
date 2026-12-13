@@ -1,10 +1,23 @@
 {
   "domain": "mobile_notify",
   "name": "Mobile Notify",
-  "after_dependencies": ["mobile_app", "camera", "image"],
-  "codeowners": ["@wendevlin"],
+  "after_dependencies": [
+    "mobile_app",
+    "camera",
+    "image"
+  ],
+  "categories": [
+    "messaging_notifications.push_notifications",
+    "presence_location.phones_companion_apps"
+  ],
+  "codeowners": [
+    "@wendevlin"
+  ],
   "config_flow": true,
-  "dependencies": ["http", "media_source"],
+  "dependencies": [
+    "http",
+    "media_source"
+  ],
   "documentation": "https://github.com/wendevlin/home-assistant-mobile-notify-ui-action",
   "integration_type": "service",
   "iot_class": "local_push",

@@ -38,11 +38,20 @@ Phones + tag → sends `clear_notification`.
 
 ## Installation
 
-**HACS:** *HACS → ⋮ → Custom repositories* → `https://github.com/wendevlin/home-assistant-mobile-notify-ui-action`, type *Integration* → install → restart Home Assistant.
+**Marketplace (Home Assistant 2026.11 and later):**
+
+1. Go to *Settings → Marketplace*.
+2. In the upper-right corner, select *Add from link*.
+3. Enter `wendevlin/home-assistant-mobile-notify-ui-action` and select *Add*. The Marketplace asks you to connect GitHub first if you haven't yet.
+4. Open the repository in the list and select *Install*. The setup page of the integration opens when the installation is done.
+
+Updates then show up under *Settings → Updates*.
+
+**HACS (before 2026.11):** *HACS → ⋮ → Custom repositories* → `https://github.com/wendevlin/home-assistant-mobile-notify-ui-action`, type *Integration* → install → restart Home Assistant.
 
 **Manual:** Copy the folder `custom_components/mobile_notify` to `config/custom_components/` and restart Home Assistant.
 
-Then: *Settings → Devices & services → Add integration → Mobile Notify*.
+If the setup page doesn't open by itself: *Settings → Devices & services → Add integration → Mobile Notify*.
 
 ## Example (what it looks like in YAML when you set it up in the UI)
 
@@ -127,8 +136,9 @@ logger:
 
 ## Removal
 
-1. *Settings → Devices & services → Mobile Notify → ⋮ → Delete*.
-2. Uninstall it in HACS, or delete the folder `config/custom_components/mobile_notify`, and restart Home Assistant.
+1. Go to *Settings → Marketplace*, open *Mobile Notify*, then select *⋮ → Uninstall*. Select *Delete and uninstall* to remove the integration setup and the files in one step.
+   - Manual installation: delete the integration under *Settings → Devices & services → Mobile Notify → ⋮ → Delete*, then delete the folder `config/custom_components/mobile_notify`.
+2. Restart Home Assistant (a repair offers to do this for you).
 3. Optionally delete the folder `config/.mobile_notify_snapshots`.
 
 Update any automations that use `mobile_notify.send` before you remove it.
@@ -139,3 +149,7 @@ Update any automations that use `mobile_notify.send` before you remove it.
 - Android-only fields are not sent to iPhones, and vice versa.
 - The UI is available in English and German.
 - Tested with Home Assistant 2026.2 (hassfest, `mypy --strict`, 21 tests, 99% coverage).
+
+## License
+
+[MIT](LICENSE)
