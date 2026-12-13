@@ -103,15 +103,13 @@ send:
                 uri:
                   selector:
                     text:
-                behavior:
+                text_input:
                   selector:
-                    select:
-                      options:
-                        - textInput
+                    boolean:
                 destructive:
                   selector:
                     boolean:
-                authenticationRequired:
+                authentication_required:
                   selector:
                     boolean:
 

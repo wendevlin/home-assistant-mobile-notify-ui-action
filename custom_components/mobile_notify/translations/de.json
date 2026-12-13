@@ -23,9 +23,6 @@
     "send_failed": {
       "message": "Senden fehlgeschlagen: {errors}"
     },
-    "snapshot_failed": {
-      "message": "Konnte kein Bild von {entity} holen: {error}"
-    },
     "media_failed": {
       "message": "Medium {media} konnte nicht geladen werden: {error}"
     }
@@ -51,9 +48,9 @@
         "action": "Aktions-ID",
         "title": "Button-Text",
         "uri": "URI öffnen",
-        "behavior": "Verhalten",
+        "text_input": "Textantwort-Feld",
         "destructive": "Destruktiv (rot, iOS)",
-        "authenticationRequired": "Entsperren nötig (iOS)"
+        "authentication_required": "Entsperren nötig (iOS)"
       }
     }
   },
@@ -80,7 +77,7 @@
         },
         "snapshot": {
           "name": "Bild einfrieren",
-          "description": "An: Das Bild wird beim Senden gespeichert (zeigt genau diesen Moment). Aus: Das Live-Kamerabild wird geladen, wenn das Handy die Nachricht empfängt."
+          "description": "An: Das Bild wird beim Senden gespeichert (zeigt genau diesen Moment). Aus: Das Live-Kamerabild wird geladen, wenn das Handy die Nachricht empfängt. Klappt das Einfrieren nicht, wird stattdessen das Live-Bild geschickt."
         },
         "ios_live_view": {
           "name": "iOS Live-Ansicht",

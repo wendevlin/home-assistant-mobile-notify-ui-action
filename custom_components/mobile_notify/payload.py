@@ -67,10 +67,21 @@ def _rgb_to_hex(rgb: list[int]) -> str:
     return "#{:02x}{:02x}{:02x}".format(*(int(c) for c in rgb))
 
 
+_ACTION_KEYS = {"authentication_required": "authenticationRequired"}
+
+
 def _clean_actions(actions: list[dict[str, Any]]) -> list[dict[str, Any]]:
     cleaned = []
     for action in actions:
-        item = {k: v for k, v in action.items() if v not in (None, "", [])}
+        item: dict[str, Any] = {}
+        for key, value in action.items():
+            if value in (None, "", []):
+                continue
+            if key == "text_input":
+                if value:
+                    item["behavior"] = "textInput"
+                continue
+            item[_ACTION_KEYS.get(key, key)] = value
         if item.get("action") and item.get("title"):
             cleaned.append(item)
     return cleaned
@@ -142,9 +153,8 @@ def build_payload(
     if color := options.get("color"):
         data["color"] = _rgb_to_hex(color)
 
-    if actions := options.get("actions"):
-        if cleaned := _clean_actions(actions):
-            data["actions"] = cleaned
+    if (actions := options.get("actions")) and (cleaned := _clean_actions(actions)):
+        data["actions"] = cleaned
 
     # Drop keys the target platform does not understand (keeps payload tidy)
     if platform == PLATFORM_IOS:

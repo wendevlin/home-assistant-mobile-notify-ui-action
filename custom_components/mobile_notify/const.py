@@ -10,6 +10,7 @@ SERVICE_CLEAR = "clear"
 SNAPSHOT_DIR = ".mobile_notify_snapshots"
 SNAPSHOT_URL = "/api/mobile_notify/snapshot"
 SNAPSHOT_RETENTION = timedelta(days=2)
+CLEANUP_INTERVAL = timedelta(hours=1)
 
 PLATFORM_ANDROID = "android"
 PLATFORM_IOS = "ios"

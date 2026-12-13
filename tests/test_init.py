@@ -1,6 +1,5 @@
 """Tests for Mobile Notify."""
 
-from datetime import timedelta
 from unittest.mock import patch
 
 import pytest
@@ -42,6 +41,12 @@ async def setup(hass: HomeAssistant):
     return pixel, iphone, calls
 
 
+ACTIONS = [
+    {"action": "OPEN", "title": "Öffnen", "authenticationRequired": True},
+    {"action": "REPLY", "title": "Antwort", "behavior": "textInput"},
+]
+
+
 def _by_service(calls):
     return {c.service: c.data for c in calls}
 
@@ -60,7 +65,11 @@ async def test_send_basic_priority(hass: HomeAssistant, setup) -> None:
             "url": "/lovelace/cams",
             "timeout": {"minutes": 5},
             "color": [255, 0, 0],
-            "actions": [{"action": "OPEN", "title": "Öffnen"}, {"action": "", "title": "x"}],
+            "actions": [
+                {"action": "OPEN", "title": "Öffnen", "authentication_required": True},
+                {"action": "REPLY", "title": "Antwort", "text_input": True},
+                {"action": "", "title": "x"},
+            ],
         },
         blocking=True,
     )
@@ -76,7 +85,7 @@ async def test_send_basic_priority(hass: HomeAssistant, setup) -> None:
         "channel": "alarm_stream",
         "timeout": 300,
         "color": "#ff0000",
-        "actions": [{"action": "OPEN", "title": "Öffnen"}],
+        "actions": ACTIONS,
     }
     assert ios["data"] == {
         "tag": "door",
@@ -85,7 +94,7 @@ async def test_send_basic_priority(hass: HomeAssistant, setup) -> None:
             "interruption-level": "critical",
             "sound": {"name": "default", "critical": 1, "volume": 1.0},
         },
-        "actions": [{"action": "OPEN", "title": "Öffnen"}],
+        "actions": ACTIONS,
     }
 
 
@@ -221,3 +230,194 @@ async def test_translations(hass: HomeAssistant, setup) -> None:
     assert f"component.{DOMAIN}.services.send.sections.attachment.name" in de
     de_sel = await async_get_translations(hass, "de", "selector", [DOMAIN])
     assert de_sel[f"component.{DOMAIN}.selector.priority.options.critical"].startswith("Kritisch")
+
+
+async def test_snapshot_failure_falls_back_to_live(hass: HomeAssistant, setup) -> None:
+    from homeassistant.exceptions import HomeAssistantError
+
+    pixel, _, calls = setup
+    with patch(
+        "homeassistant.components.camera.async_get_image",
+        side_effect=HomeAssistantError("camera offline"),
+    ):
+        await hass.services.async_call(
+            DOMAIN,
+            "send",
+            {"devices": [pixel], "message": "m", "image_entity": "camera.door"},
+            blocking=True,
+        )
+    assert calls[0].data["data"]["image"] == "/api/camera_proxy/camera.door"
+
+
+async def test_image_entity(hass: HomeAssistant, setup) -> None:
+    from unittest.mock import AsyncMock, MagicMock
+
+    pixel, _, calls = setup
+    entity = MagicMock(content_type="image/png")
+    entity.async_image = AsyncMock(return_value=b"PNG")
+    hass.data["image"] = MagicMock(get_entity=MagicMock(return_value=entity))
+    await hass.services.async_call(
+        DOMAIN,
+        "send",
+        {"devices": [pixel], "message": "m", "image_entity": "image.map"},
+        blocking=True,
+    )
+    assert ".png?authSig=" in calls[0].data["data"]["image"]
+
+    # no picture -> signed image_proxy link
+    entity.async_image = AsyncMock(return_value=None)
+    await hass.services.async_call(
+        DOMAIN,
+        "send",
+        {"devices": [pixel], "message": "m", "image_entity": "image.map"},
+        blocking=True,
+    )
+    assert calls[1].data["data"]["image"].startswith("/api/image_proxy/image.map?authSig=")
+
+    # unknown entity, no snapshot
+    hass.data["image"] = MagicMock(get_entity=MagicMock(return_value=None))
+    await hass.services.async_call(
+        DOMAIN,
+        "send",
+        {"devices": [pixel], "message": "m", "image_entity": "image.gone"},
+        blocking=True,
+    )
+    assert calls[2].data["data"]["image"].startswith("/api/image_proxy/image.gone?")
+
+
+async def test_urls_and_unknown_platform(hass: HomeAssistant, setup) -> None:
+    _, _, calls = setup
+    hass.services.async_register("notify", "mobile_app_tablet", calls.append)
+    await hass.services.async_call(
+        DOMAIN,
+        "send",
+        {
+            "devices": ["mobile_app_tablet"],
+            "message": "m",
+            "image_url": "https://example.com/a.jpg",
+            "video_url": "https://example.com/a.mp4",
+            "media": "/media/local/my pic.jpg",
+            "priority": "high",
+        },
+        blocking=True,
+    )
+    data = calls[0].data["data"]
+    # platform unknown -> fields for both apps
+    assert data["priority"] == "high" and data["push"]["interruption-level"] == "time-sensitive"
+    assert data["image"] == "https://example.com/a.jpg"
+    assert data["video"] == "https://example.com/a.mp4"
+
+
+async def test_media_signing(hass: HomeAssistant, setup) -> None:
+    pixel, _, calls = setup
+    await hass.services.async_call(
+        DOMAIN,
+        "send",
+        {"devices": [pixel], "message": "m", "media": "/media/local/my pic.jpg"},
+        blocking=True,
+    )
+    image = calls[0].data["data"]["image"]
+    assert image.startswith("/media/local/my") and "?authSig=" in image
+
+
+async def test_media_unresolvable(hass: HomeAssistant, setup) -> None:
+    from homeassistant.components.media_source import Unresolvable
+
+    pixel, _, _ = setup
+    with (
+        patch(
+            "homeassistant.components.media_source.async_resolve_media",
+            side_effect=Unresolvable("nope"),
+        ),
+        pytest.raises(ServiceValidationError) as err,
+    ):
+        await hass.services.async_call(
+            DOMAIN,
+            "send",
+            {
+                "devices": [pixel],
+                "message": "m",
+                "media": {"media_content_id": "media-source://media_source/local/x.jpg"},
+            },
+            blocking=True,
+        )
+    assert err.value.translation_key == "media_failed"
+
+
+async def test_not_mobile_app_and_no_push(hass: HomeAssistant, setup) -> None:
+    other = MockConfigEntry(domain="hue")
+    other.add_to_hass(hass)
+    lamp = dr.async_get(hass).async_get_or_create(
+        config_entry_id=other.entry_id, identifiers={("hue", "1")}, name="Lamp"
+    )
+    with pytest.raises(ServiceValidationError) as err:
+        await hass.services.async_call(
+            DOMAIN, "send", {"devices": [lamp.id], "message": "m"}, blocking=True
+        )
+    assert err.value.translation_key == "not_mobile_app"
+
+    nopush = _phone(hass, "Old Phone", "Android", "x")
+    with pytest.raises(ServiceValidationError) as err:
+        await hass.services.async_call(
+            DOMAIN, "send", {"devices": [nopush], "message": "m"}, blocking=True
+        )
+    assert err.value.translation_key == "no_notify_service"
+
+
+async def test_send_failure(hass: HomeAssistant, setup) -> None:
+    from homeassistant.exceptions import HomeAssistantError
+
+    pixel, iphone, calls = setup
+
+    def boom(call):
+        raise HomeAssistantError("push rate limit")
+
+    hass.services.async_register("notify", "mobile_app_pixel_8", boom)
+    with pytest.raises(HomeAssistantError) as err:
+        await hass.services.async_call(
+            DOMAIN, "send", {"devices": [pixel, iphone], "message": "m"}, blocking=True
+        )
+    assert err.value.translation_key == "send_failed"
+    assert "Pixel 8: push rate limit" in str(err.value.translation_placeholders)
+    # the other phone still got it
+    assert [c.service for c in calls] == ["mobile_app_anna_s_iphone"]
+
+
+async def test_cleanup(hass: HomeAssistant, setup) -> None:
+    import os
+    import time
+
+    store = hass.data[DOMAIN]
+    await store.async_cleanup()  # dir does not exist yet
+    await store.async_save(b"x", "image/jpeg")
+    old = await store.async_save(b"y", "image/webp")
+    old_file = store.path / old.split("/")[-1].split("?")[0]
+    os.utime(old_file, (time.time() - 3 * 86400,) * 2)
+    await store.async_cleanup()
+    assert not old_file.exists()
+    assert len(list(store.path.iterdir())) == 1
+
+
+async def test_ios_sound_badge_merge(hass: HomeAssistant, setup) -> None:
+    _, iphone, calls = setup
+    await hass.services.async_call(
+        DOMAIN,
+        "send",
+        {
+            "devices": [iphone],
+            "message": "m",
+            "sound": "Doorbell.caf",
+            "badge": 3,
+            "channel": "ignored on ios",
+            "data": {"push": {"category": "camera"}},
+        },
+        blocking=True,
+    )
+    assert calls[0].data["data"] == {
+        "push": {
+            "interruption-level": "active",
+            "sound": "Doorbell.caf",
+            "badge": 3,
+            "category": "camera",
+        }
+    }

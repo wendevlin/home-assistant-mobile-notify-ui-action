@@ -1,0 +1,17 @@
+{
+  "services": {
+    "send": {
+      "service": "mdi:cellphone-message",
+      "sections": {
+        "attachment": "mdi:image",
+        "behavior": "mdi:tune-variant",
+        "android": "mdi:android",
+        "ios": "mdi:apple-ios",
+        "expert": "mdi:code-braces"
+      }
+    },
+    "clear": {
+      "service": "mdi:message-off"
+    }
+  }
+}

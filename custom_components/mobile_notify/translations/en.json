@@ -23,9 +23,6 @@
     "send_failed": {
       "message": "Sending failed: {errors}"
     },
-    "snapshot_failed": {
-      "message": "Could not get a picture from {entity}: {error}"
-    },
     "media_failed": {
       "message": "Could not load media {media}: {error}"
     }
@@ -51,9 +48,9 @@
         "action": "Action ID",
         "title": "Button text",
         "uri": "Open URI",
-        "behavior": "Behaviour",
+        "text_input": "Text reply field",
         "destructive": "Destructive (red, iOS)",
-        "authenticationRequired": "Requires unlock (iOS)"
+        "authentication_required": "Requires unlock (iOS)"
       }
     }
   },
@@ -80,7 +77,7 @@
         },
         "snapshot": {
           "name": "Freeze picture",
-          "description": "On: the picture is saved at send time (shows exactly this moment). Off: the live camera image is loaded when the phone receives it."
+          "description": "On: the picture is saved at send time (shows exactly this moment). Off: the live camera image is loaded when the phone receives it. If freezing fails, the live image is sent instead."
         },
         "ios_live_view": {
           "name": "iOS live view",

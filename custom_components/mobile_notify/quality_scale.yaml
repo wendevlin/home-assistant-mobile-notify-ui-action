@@ -1,0 +1,122 @@
+rules:
+  # Bronze
+  action-setup: done
+  appropriate-polling:
+    status: exempt
+    comment: No polling, the integration only provides actions.
+  brands: todo
+  common-modules: done
+  config-flow: done
+  config-flow-test-coverage: done
+  dependency-transparency: done
+  docs-actions: done
+  docs-conditions:
+    status: exempt
+    comment: No conditions.
+  docs-high-level-description: done
+  docs-installation-instructions: done
+  docs-removal-instructions: done
+  docs-triggers:
+    status: exempt
+    comment: No triggers.
+  entity-event-setup:
+    status: exempt
+    comment: No entities.
+  entity-unique-id:
+    status: exempt
+    comment: No entities.
+  has-entity-name:
+    status: exempt
+    comment: No entities.
+  runtime-data:
+    status: exempt
+    comment: No per-entry runtime data; the snapshot store belongs to async_setup.
+  test-before-configure:
+    status: exempt
+    comment: Nothing to connect to.
+  test-before-setup:
+    status: exempt
+    comment: Nothing to connect to.
+  unique-config-entry: done
+
+  # Silver
+  action-exceptions: done
+  config-entry-unloading: done
+  docs-configuration-parameters:
+    status: exempt
+    comment: No options.
+  docs-installation-parameters:
+    status: exempt
+    comment: No setup parameters.
+  entity-unavailable:
+    status: exempt
+    comment: No entities.
+  integration-owner: todo
+  log-when-unavailable:
+    status: exempt
+    comment: No connection to a device or service.
+  parallel-updates:
+    status: exempt
+    comment: No entity platforms.
+  reauthentication-flow:
+    status: exempt
+    comment: No authentication.
+  test-coverage: done
+
+  # Gold
+  devices:
+    status: exempt
+    comment: No devices of its own.
+  diagnostics:
+    status: exempt
+    comment: No configuration or state to diagnose.
+  discovery:
+    status: exempt
+    comment: Nothing to discover.
+  discovery-update-info:
+    status: exempt
+    comment: Nothing to discover.
+  docs-data-update:
+    status: exempt
+    comment: No data is fetched.
+  docs-examples: done
+  docs-known-limitations: done
+  docs-supported-devices: done
+  docs-supported-functions: done
+  docs-troubleshooting: done
+  docs-use-cases: done
+  dynamic-devices:
+    status: exempt
+    comment: No devices of its own.
+  entity-category:
+    status: exempt
+    comment: No entities.
+  entity-device-class:
+    status: exempt
+    comment: No entities.
+  entity-disabled-by-default:
+    status: exempt
+    comment: No entities.
+  entity-translations:
+    status: exempt
+    comment: No entities.
+  exception-translations: done
+  icon-translations: done
+  reconfiguration-flow:
+    status: exempt
+    comment: Nothing to configure.
+  repair-issues:
+    status: exempt
+    comment: Problems are reported directly by the action that hits them.
+  stale-devices:
+    status: exempt
+    comment: No devices of its own.
+
+  # Platinum
+  async-dependency:
+    status: exempt
+    comment: No external library.
+  inject-websession:
+    status: exempt
+    comment: No HTTP client.
+  strict-typing: done
