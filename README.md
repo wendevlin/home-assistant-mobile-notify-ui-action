@@ -1,5 +1,7 @@
 # Mobile Notify
 
+> Test-Projekt: Custom Integration für Home Assistant.
+
 Eine Aktion für Handy-Benachrichtigungen über die Home Assistant Companion App – **komplett mit UI-Selektoren statt YAML-`data:`**.
 
 Im Hintergrund ruft sie einfach die vorhandenen `notify.mobile_app_*`-Aktionen auf und baut das passende `data:` pro Handy (Android oder iOS) zusammen.
@@ -36,7 +38,7 @@ Handys + Tag → schickt `clear_notification`.
 
 ## Installation
 
-**HACS:** Repository als benutzerdefiniertes Repository (Typ *Integration*) hinzufügen, installieren, HA neu starten.
+**HACS:** *HACS → ⋮ → Benutzerdefinierte Repositories* → `https://github.com/wendevlin/home-assistant-mobile-notify-ui-action`, Typ *Integration* → installieren → HA neu starten.
 
 **Manuell:** Ordner `custom_components/mobile_notify` nach `config/custom_components/` kopieren, HA neu starten.
 
