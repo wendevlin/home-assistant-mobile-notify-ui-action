@@ -1,123 +1,123 @@
 # Mobile Notify
 
-> Test-Projekt: Custom Integration für Home Assistant.
+> Test project: a custom integration for Home Assistant.
 
-Eine Aktion für Handy-Benachrichtigungen über die Home Assistant Companion App – **komplett mit UI-Selektoren statt YAML-`data:`**.
+One action for phone notifications through the Home Assistant Companion App, **set up entirely with UI selectors instead of YAML `data:`**.
 
-Im Hintergrund ruft sie einfach die vorhandenen `notify.mobile_app_*`-Aktionen auf und baut das passende `data:` pro Handy (Android oder iOS) zusammen.
+Behind the scenes it calls the existing `notify.mobile_app_*` actions and builds the matching `data:` for each phone (Android or iOS).
 
-## Aktionen
+## Actions
 
-### `mobile_notify.send` – Benachrichtigung an Handys senden
+### `mobile_notify.send`: Send notification to phones
 
-| Bereich | Felder |
+| Section | Fields |
 |---|---|
-| Basis | **Handys** (ein oder mehrere Companion-App-Geräte), Titel, Nachricht |
-| Bild / Video | Bild von Kamera- oder Bild-Entität, *Bild einfrieren* (Schnappschuss im Moment des Sendens), iOS Live-Ansicht, Bild/Video aus der Medienbibliothek, Bild-URL, Video-URL |
-| Priorität & Verhalten | Priorität (Niedrig / Normal / Hoch / Kritisch), TTL, Tag, Gruppe, Beim Antippen öffnen, Ausblenden nach, Buttons |
-| Nur Android | Kanal, Bleibt nach Antippen, Dauerhaft, Nur einmal alarmieren, Android Auto, Sperrbildschirm, Farbe, Statusleisten-Icon, großes Icon, Vibrationsmuster |
-| Nur iOS | Untertitel, Ton, App-Badge, Lautstärke kritisch |
-| Experte | Zusätzliche rohe `data:` (überschreibt alles andere) |
+| Basics | **Phones** (one or more Companion App devices), title, message |
+| Image / Video | Image from a camera or image entity, *Freeze picture* (snapshot taken at send time), iOS live view, image or video from the media library, image URL, video URL |
+| Priority & behaviour | Priority (Low / Normal / High / Critical), TTL, tag, group, open on tap, dismiss after, buttons |
+| Android only | Channel, sticky, persistent, alert once, Android Auto, lock screen visibility, color, status bar icon, large icon URL, vibration pattern |
+| iOS only | Subtitle, sound, app badge, critical volume |
+| Expert | Additional raw `data:` (overrides everything else) |
 
-**Was die Priorität macht:**
+**What the priority does:**
 
-| Priorität | Android | iOS |
+| Priority | Android | iOS |
 |---|---|---|
-| Niedrig | – | `interruption-level: passive` |
+| Low | – | `interruption-level: passive` |
 | Normal | – | `interruption-level: active` |
-| Hoch | `priority: high`, `ttl: 0` | `interruption-level: time-sensitive` |
-| Kritisch | wie Hoch + `channel: alarm_stream` (umgeht „Nicht stören“) | kritischer Hinweis mit Ton (`critical: 1`) |
+| High | `priority: high`, `ttl: 0` | `interruption-level: time-sensitive` |
+| Critical | like High + `channel: alarm_stream` (bypasses Do Not Disturb) | critical alert with sound (`critical: 1`) |
 
-Ein explizit gesetztes **TTL** überschreibt das automatische `ttl: 0`.
+A **TTL** you set yourself overrides the automatic `ttl: 0`.
 
-**Bild einfrieren:** Ohne diese Option schickt HA nur `/api/camera_proxy/...` – das Handy lädt das Bild erst beim Empfang, also evtl. ein paar Sekunden zu spät. Mit der Option (Standard: an) wird das Bild sofort in `config/.mobile_notify_snapshots/` gespeichert und per signierter URL verschickt. Die Dateien werden nach 2 Tagen gelöscht (stündliche Prüfung). Klappt das Einfrieren nicht (z. B. Kamera offline), geht die Nachricht trotzdem raus – mit dem Live-Bild und einer Warnung im Log.
+**Freeze picture:** Without this option Home Assistant only sends `/api/camera_proxy/...`, so the phone loads the picture when the notification arrives, possibly a few seconds too late. With the option (on by default) the picture is saved right away in `config/.mobile_notify_snapshots/` and sent as a signed URL. Files are deleted after 2 days (checked hourly). If freezing fails (for example, the camera is offline), the notification is still sent, with the live picture and a warning in the log.
 
-### `mobile_notify.clear` – Benachrichtigung entfernen
+### `mobile_notify.clear`: Clear notification
 
-Handys + Tag → schickt `clear_notification`.
+Phones + tag → sends `clear_notification`.
 
 ## Installation
 
-**HACS:** *HACS → ⋮ → Benutzerdefinierte Repositories* → `https://github.com/wendevlin/home-assistant-mobile-notify-ui-action`, Typ *Integration* → installieren → HA neu starten.
+**HACS:** *HACS → ⋮ → Custom repositories* → `https://github.com/wendevlin/home-assistant-mobile-notify-ui-action`, type *Integration* → install → restart Home Assistant.
 
-**Manuell:** Ordner `custom_components/mobile_notify` nach `config/custom_components/` kopieren, HA neu starten.
+**Manual:** Copy the folder `custom_components/mobile_notify` to `config/custom_components/` and restart Home Assistant.
 
-Danach: *Einstellungen → Geräte & Dienste → Integration hinzufügen → Mobile Notify*.
+Then: *Settings → Devices & services → Add integration → Mobile Notify*.
 
-## Beispiel (so sieht es in YAML aus, wenn man es im UI zusammenklickt)
+## Example (what it looks like in YAML when you set it up in the UI)
 
 ```yaml
 action: mobile_notify.send
 data:
   devices:
-    - 8f1c0e...   # Geräte-ID(s) aus dem Gerätewähler
-  title: Haustür
-  message: Es hat geklingelt
-  image_entity: camera.haustuer
+    - 8f1c0e...   # device ID(s) from the device picker
+  title: Front door
+  message: Someone rang the doorbell
+  image_entity: camera.front_door
   snapshot: true
   priority: high
-  tag: tuerklingel
-  url: /lovelace/kameras
+  tag: doorbell
+  url: /lovelace/cameras
   actions:
-    - action: TUER_OEFFNEN
-      title: Tür öffnen
+    - action: OPEN_DOOR
+      title: Open door
 ```
 
-In YAML/Templates darf man statt Geräte-IDs auch die Notify-Namen angeben, z. B. `devices: [notify.mobile_app_pixel_8]`.
+In YAML and templates you can use notify service names instead of device IDs, for example `devices: [notify.mobile_app_pixel_8]`.
 
-Auf Button-Klicks reagierst du wie gewohnt mit einem Trigger auf das Event `mobile_app_notification_action`.
+To react to button presses, use a trigger on the `mobile_app_notification_action` event as usual.
 
-## Anwendungsfälle
+## Use cases
 
-- **Türklingel:** Bild der Türkamera eingefroren, Priorität *Hoch*, Button „Tür öffnen“.
-- **Alarmanlage / Wassermelder:** Priorität *Kritisch* – kommt auch bei „Nicht stören“ durch.
-- **Waschmaschine fertig:** Priorität *Niedrig*, Tag `waschmaschine`; beim Ausräumen mit `mobile_notify.clear` wieder entfernen.
-- **Bewegung im Garten:** Video aus der Medienbibliothek (z. B. Aufnahme von Frigate) anhängen.
+- **Doorbell:** frozen picture from the door camera, priority *High*, an "Open door" button.
+- **Alarm system / water leak sensor:** priority *Critical*, so it gets through even with Do Not Disturb on.
+- **Washing machine done:** priority *Low*, tag `washing_machine`; remove it with `mobile_notify.clear` once it has been emptied.
+- **Motion in the garden:** attach a video from the media library (for example a Frigate recording).
 
-### Beispiel: Alarm, kritisch, an zwei Handys
+### Example: critical alarm to two phones
 
 ```yaml
 action: mobile_notify.send
 data:
   devices: [8f1c0e..., 2b7d11...]
-  title: Wasseralarm
-  message: Wasser im Keller erkannt!
+  title: Water alarm
+  message: Water detected in the basement!
   priority: critical
-  tag: wasseralarm
+  tag: water_alarm
   persistent: true
 ```
 
-### Beispiel: Benachrichtigung wieder entfernen
+### Example: remove a notification again
 
 ```yaml
 action: mobile_notify.clear
 data:
   devices: [8f1c0e...]
-  tag: wasseralarm
+  tag: water_alarm
 ```
 
-## Unterstützte Geräte
+## Supported devices
 
-Alle Geräte mit der offiziellen **Home Assistant Companion App** (Android, iPhone/iPad, Mac), bei denen Benachrichtigungen aktiviert sind. Andere Notify-Dienste (Telegram, E-Mail, …) werden nicht unterstützt.
+All devices running the official **Home Assistant Companion App** (Android, iPhone/iPad, Mac) with notifications enabled. Other notify services (Telegram, email, …) are not supported.
 
-## Bekannte Einschränkungen
+## Known limitations
 
-- Die Felder bilden die Companion-App-Funktionen ab, die man am häufigsten braucht. Alles andere (z. B. TTS-Nachrichten, `command_*`, `push.category`) geht über *Experte → Zusätzliche Daten*.
-- **Kritisch** auf dem iPhone braucht die Freigabe für kritische Hinweise in der App. Auf Android nutzt *Kritisch* den Kanal `alarm_stream` – ein eigener Kanal im Feld *Kanal* hat Vorrang.
-- Android-Einstellungen wie Ton oder Wichtigkeit hängen am **Kanal** und werden nur beim ersten Benutzen eines Kanals übernommen (Verhalten der Android-App).
-- Signierte Bild-Links sind 2 Tage gültig. Das Handy lädt das Bild beim Empfang – ist es länger als 2 Tage offline, fehlt das Bild.
-- Wird ein Handy in der Companion App umbenannt, ändert sich `notify.mobile_app_<name>`. Mit Geräte-Auswahl im UI passiert nichts, YAML mit Dienst-Namen muss angepasst werden.
+- The fields cover the Companion App features you need most often. Anything else (for example TTS messages, `command_*`, `push.category`) goes through *Expert → Additional data*.
+- **Critical** on iPhone requires critical alerts to be allowed for the app. On Android, *Critical* uses the `alarm_stream` channel; a channel you set in the *Channel* field takes precedence.
+- Android settings such as sound or importance belong to the **channel** and are only applied the first time a channel is used (this is how the Android app works).
+- Signed picture links are valid for 2 days. The phone loads the picture when the notification arrives; if the phone is offline for longer than 2 days, the picture is missing.
+- Renaming a phone in the Companion App changes `notify.mobile_app_<name>`. Nothing breaks if you picked the phone in the UI, but YAML that uses service names has to be updated.
 
-## Fehlerbehebung
+## Troubleshooting
 
-| Meldung | Lösung |
+| Message | Fix |
 |---|---|
-| „Aktion notify.mobile_app_… existiert nicht“ | In der Companion App Benachrichtigungen erlauben, App einmal öffnen, ggf. HA neu starten. |
-| „… ist kein Companion-App-Gerät“ | Im Gerätewähler nur Handys mit der Companion App wählen. |
-| „Senden fehlgeschlagen: …“ | Meist das Tageslimit für Push-Nachrichten oder keine Verbindung zum Push-Dienst – Details stehen in der Meldung. Die anderen Handys bekommen die Nachricht trotzdem. |
-| Bild fehlt | Log auf „Snapshot of … failed“ prüfen. Bei *Bild-URL* muss das Handy die Adresse erreichen können. |
+| "action notify.mobile_app_… does not exist" | Allow notifications in the Companion App, open the app once, and restart Home Assistant if needed. |
+| "… is not a Home Assistant companion app device" | Only pick phones that run the Companion App in the device picker. |
+| "Sending failed: …" | Usually the daily push notification limit or no connection to the push service; the details are in the message. The other phones still get the notification. |
+| Picture is missing | Look for "Snapshot of … failed" in the log. For *Image URL*, the phone must be able to reach the address. |
 
-Debug-Log (zeigt das genaue `data:` pro Handy):
+Debug log (shows the exact `data:` sent to each phone):
 
 ```yaml
 logger:
@@ -125,16 +125,17 @@ logger:
     custom_components.mobile_notify: debug
 ```
 
-## Entfernen
+## Removal
 
-1. *Einstellungen → Geräte & Dienste → Mobile Notify → ⋮ → Löschen*.
-2. Über HACS deinstallieren bzw. den Ordner `config/custom_components/mobile_notify` löschen und HA neu starten.
-3. Optional den Ordner `config/.mobile_notify_snapshots` löschen.
+1. *Settings → Devices & services → Mobile Notify → ⋮ → Delete*.
+2. Uninstall it in HACS, or delete the folder `config/custom_components/mobile_notify`, and restart Home Assistant.
+3. Optionally delete the folder `config/.mobile_notify_snapshots`.
 
-Automationen, die `mobile_notify.send` benutzen, müssen vorher angepasst werden.
+Update any automations that use `mobile_notify.send` before you remove it.
 
-## Hinweise
+## Notes
 
-- Ein Handy erscheint nur, wenn in der Companion App Benachrichtigungen aktiv sind (sonst gibt es `notify.mobile_app_<name>` nicht – die Aktion meldet das mit einer klaren Fehlermeldung).
-- Android-only-Felder werden an iPhones nicht mitgeschickt und umgekehrt.
-- Getestet mit Home Assistant 2026.2 (hassfest, `mypy --strict`, 21 Tests, 99 % Coverage).
+- A phone only works if notifications are enabled in the Companion App (otherwise `notify.mobile_app_<name>` does not exist, and the action reports this with a clear error message).
+- Android-only fields are not sent to iPhones, and vice versa.
+- The UI is available in English and German.
+- Tested with Home Assistant 2026.2 (hassfest, `mypy --strict`, 21 tests, 99% coverage).
