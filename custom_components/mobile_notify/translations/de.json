@@ -79,6 +79,10 @@
           "name": "Bild einfrieren",
           "description": "An: Das Bild wird beim Senden gespeichert (zeigt genau diesen Moment). Aus: Das Live-Kamerabild wird geladen, wenn das Handy die Nachricht empfängt. Klappt das Einfrieren nicht, wird stattdessen das Live-Bild geschickt."
         },
+        "send_text_first": {
+          "name": "Erst Text, dann Bild",
+          "description": "Schickt die Benachrichtigung sofort ohne Bild und ersetzt sie, sobald das Bild bereit ist, ohne zweiten Ton. Das Kamerabild zu holen dauert einen Moment; so klingelt das Handy sofort statt darauf zu warten. Ideal für Türklingel und Alarme. Jedes neue Senden klingelt wieder. Nutzt den Tag oder einen neuen, wenn keiner gesetzt ist."
+        },
         "ios_live_view": {
           "name": "iOS Live-Ansicht",
           "description": "iOS: Kamera-Livestream beim Aufklappen der Benachrichtigung anzeigen."

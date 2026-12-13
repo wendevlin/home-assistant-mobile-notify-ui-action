@@ -32,6 +32,10 @@ send:
           default: true
           selector:
             boolean:
+        send_text_first:
+          default: false
+          selector:
+            boolean:
         ios_live_view:
           default: false
           selector:

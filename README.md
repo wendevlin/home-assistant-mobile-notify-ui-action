@@ -30,6 +30,7 @@ Two actions you can use in automations and scripts:
 - **Send notification to phones** (`mobile_notify.send`)
   - Phones, title, message
   - Image or video from a camera, image entity, the media library or a URL, with the picture frozen at send time
+  - *Send text first*: the phone rings right away, the picture follows silently
   - Priority (Low / Normal / High / Critical), TTL, tag, group, open on tap, buttons
   - Android and iOS specific options in their own sections
 - **Clear notification** (`mobile_notify.clear`): removes a notification by its tag.

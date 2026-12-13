@@ -91,10 +91,14 @@ def build_payload(
     options: dict[str, Any],
     platform: str,
     attachment: dict[str, str],
+    *,
+    silent_update: bool = False,
 ) -> dict[str, Any]:
     """Return the service data for ``notify.mobile_app_*``.
 
     ``attachment`` holds already-resolved URLs: image, video, camera_entity.
+    ``silent_update`` replaces a notification that is already shown (same tag)
+    without a second sound or vibration.
     """
     is_android = platform in (PLATFORM_ANDROID, PLATFORM_UNKNOWN)
     is_ios = platform in (PLATFORM_IOS, PLATFORM_UNKNOWN)
@@ -139,9 +143,15 @@ def build_payload(
             }
         elif sound:
             push["sound"] = sound
+        if silent_update:
+            # iOS has no alert_once: passive + no sound replaces it quietly
+            push = {"interruption-level": "passive", "sound": "none"}
         if options.get("badge") is not None:
             push["badge"] = int(options["badge"])
         data["push"] = push
+
+    if silent_update and is_android:
+        data["alert_once"] = True
 
     if options.get("ttl") is not None:
         data["ttl"] = int(options["ttl"])

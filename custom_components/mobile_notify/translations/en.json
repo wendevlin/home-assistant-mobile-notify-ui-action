@@ -79,6 +79,10 @@
           "name": "Freeze picture",
           "description": "On: the picture is saved at send time (shows exactly this moment). Off: the live camera image is loaded when the phone receives it. If freezing fails, the live image is sent instead."
         },
+        "send_text_first": {
+          "name": "Send text first",
+          "description": "Sends the notification without the picture right away, then replaces it with the picture once it is ready, without a second sound. Getting a camera picture takes a moment; this way the phone rings immediately instead of waiting for it. Good for doorbells and alarms. Every new send rings again. Uses the tag, or a new one if none is set."
+        },
         "ios_live_view": {
           "name": "iOS live view",
           "description": "iOS: show the camera live stream when the notification is expanded."

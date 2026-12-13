@@ -5,6 +5,7 @@
 - [Action: Clear notification](#action-clear-notification-mobile_notifyclear)
 - [Priority](#priority)
 - [Freeze picture](#freeze-picture)
+- [Send text first](#send-text-first)
 - [Examples](#examples)
 - [Supported devices](#supported-devices)
 - [Known limitations](#known-limitations)
@@ -35,6 +36,7 @@ The fields are grouped into sections. Everything except *Phones* and *Message* i
 |---|---|---|---|
 | Image from entity | `image_entity` | `image` | Camera or image entity to attach. |
 | Freeze picture | `snapshot` | – | On (default): the picture is saved at send time. Off: the phone loads the live picture when the notification arrives. See [Freeze picture](#freeze-picture). |
+| Send text first | `send_text_first` | 2 messages | Off by default. Sends the notification without the picture right away, then replaces it with the picture without a second sound. See [Send text first](#send-text-first). |
 | iOS live view | `ios_live_view` | `entity_id` | iOS: shows the camera live stream when the notification is expanded. Cameras only. |
 | Image or video from media | `media` | `image` or `video` | Picture or video from the media library. Videos are sent as `video`, everything else as `image`. |
 | Image URL | `image_url` | `image` | Picture by URL, absolute or relative (like `/local/door.jpg`). Overrides the two fields above. |
@@ -110,6 +112,43 @@ With the option (on by default):
 - The phone gets a signed link (`/api/mobile_notify/snapshot/<name>?authSig=…`). Without the signature the link doesn't work.
 - Files older than 2 days are deleted (checked hourly).
 - If freezing fails (for example, the camera is offline), the notification is still sent, with the live picture and a warning in the log.
+
+## Send text first
+
+Getting a camera picture takes a moment, and the phone only shows the notification once the message with the picture has arrived. For a doorbell or an alarm, those seconds matter.
+
+With *Send text first* turned on, one action sends two messages:
+
+1. **Right away, without the picture.** The phone rings or vibrates as usual.
+2. **With the picture, as soon as it is ready.** It replaces the first message (same tag) without a second sound or vibration.
+
+Both messages use the *Tag* you set. Without a tag, a new one is created for each send, so every send shows a new notification.
+
+Every new send rings again, even if the notification from the last one is still shown. Only the picture update is silent:
+
+| | Android | iOS |
+|---|---|---|
+| 1st message | as set (priority, sound, …) | as set |
+| 2nd message | `alert_once: true` | `interruption-level: passive`, `sound: none` |
+
+Notes:
+
+- Only works when a picture or video is attached. Without one, a single message is sent.
+- If someone dismisses the first message before the picture arrives, the second one shows up as a new notification. On Android it then alerts again.
+- Leave *Alert once* off, otherwise the first message of the next send is silent as well.
+- A phone that fails the first message doesn't get the second one either. The error lists it.
+
+```yaml
+action: mobile_notify.send
+data:
+  devices: [8f1c0e...]
+  title: Front door
+  message: Someone rang the doorbell
+  image_entity: camera.front_door
+  send_text_first: true
+  tag: doorbell
+  priority: high
+```
 
 ## Examples
 

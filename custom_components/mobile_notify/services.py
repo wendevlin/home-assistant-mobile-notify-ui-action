@@ -6,6 +6,7 @@ import asyncio
 from dataclasses import dataclass
 import logging
 import mimetypes
+import secrets
 from typing import Any
 from urllib.parse import quote
 
@@ -59,6 +60,7 @@ SEND_SCHEMA = vol.Schema(
         # attachment
         vol.Optional("image_entity"): cv.entity_domain(["camera", "image"]),
         vol.Optional("snapshot", default=True): cv.boolean,
+        vol.Optional("send_text_first", default=False): cv.boolean,
         vol.Optional("ios_live_view", default=False): cv.boolean,
         vol.Optional("media"): vol.Any(dict, cv.string),
         vol.Optional("image_url"): cv.string,
@@ -119,17 +121,45 @@ def async_setup_services(hass: HomeAssistant, store: SnapshotStore) -> None:
     async def handle_send(call: ServiceCall) -> None:
         options = dict(call.data)
         targets = _resolve_targets(hass, options["devices"])
-        attachment = await _async_resolve_attachment(hass, options, store)
-        await _async_dispatch(
+
+        if not (options["send_text_first"] and _has_attachment(options)):
+            attachment = await _async_resolve_attachment(hass, options, store)
+            _raise_failures(
+                await _async_dispatch(
+                    hass,
+                    call,
+                    {t: build_payload(options, t.platform, attachment) for t in targets},
+                )
+            )
+            return
+
+        # Text first: the phone rings right away, the picture follows silently.
+        # Both messages need the same tag so the second one replaces the first.
+        options.setdefault("tag", f"mobile_notify_{secrets.token_hex(6)}")
+        attachment_task = hass.async_create_task(
+            _async_resolve_attachment(hass, options, store),
+            "mobile_notify attachment",
+            eager_start=True,
+        )
+        failed = await _async_dispatch(
+            hass, call, {t: build_payload(options, t.platform, {}) for t in targets}
+        )
+        attachment = await attachment_task
+        reached = [t for t in targets if t not in failed]
+        failed |= await _async_dispatch(
             hass,
             call,
-            {t: build_payload(options, t.platform, attachment) for t in targets},
+            {
+                t: build_payload(options, t.platform, attachment, silent_update=True)
+                for t in reached
+            },
         )
+        _raise_failures(failed)
 
     async def handle_clear(call: ServiceCall) -> None:
         targets = _resolve_targets(hass, call.data["devices"])
         payload = {"message": "clear_notification", "data": {"tag": call.data["tag"]}}
-        await _async_dispatch(hass, call, dict.fromkeys(targets, payload))
+        _raise_failures(await _async_dispatch(hass, call, dict.fromkeys(targets, payload)))
 
     hass.services.async_register(DOMAIN, SERVICE_SEND, handle_send, SEND_SCHEMA)
     hass.services.async_register(DOMAIN, SERVICE_CLEAR, handle_clear, CLEAR_SCHEMA)
@@ -216,7 +246,9 @@ async def _async_dispatch(
     hass: HomeAssistant,
     call: ServiceCall,
     payloads: dict[MobileTarget, dict[str, Any]],
-) -> None:
+) -> dict[MobileTarget, Exception]:
+    """Send to all phones at once; return the phones that failed."""
+
     async def _one(target: MobileTarget, payload: dict[str, Any]) -> None:
         _LOGGER.debug("notify.%s <- %s", target.service, payload)
         await hass.services.async_call(
@@ -226,17 +258,28 @@ async def _async_dispatch(
     results = await asyncio.gather(
         *(_one(t, p) for t, p in payloads.items()), return_exceptions=True
     )
-    failed = [
-        f"{target.name}: {result}"
+    return {
+        target: result
         for target, result in zip(payloads, results, strict=True)
         if isinstance(result, Exception)
-    ]
+    }
+
+
+def _raise_failures(failed: dict[MobileTarget, Exception]) -> None:
     if failed:
         raise HomeAssistantError(
             translation_domain=DOMAIN,
             translation_key="send_failed",
-            translation_placeholders={"errors": "; ".join(failed)},
+            translation_placeholders={
+                "errors": "; ".join(f"{t.name}: {err}" for t, err in failed.items())
+            },
         )
+
+
+def _has_attachment(options: dict[str, Any]) -> bool:
+    return any(
+        options.get(key) for key in ("image_entity", "media", "image_url", "video_url")
+    )
 
 
 async def _async_resolve_attachment(

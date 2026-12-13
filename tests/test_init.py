@@ -421,3 +421,97 @@ async def test_ios_sound_badge_merge(hass: HomeAssistant, setup) -> None:
             "category": "camera",
         }
     }
+
+
+async def test_send_text_first(hass: HomeAssistant, setup) -> None:
+    pixel, iphone, calls = setup
+    with patch(
+        "homeassistant.components.camera.async_get_image",
+        return_value=Image("image/jpeg", b"JPEGDATA"),
+    ):
+        await hass.services.async_call(
+            DOMAIN,
+            "send",
+            {
+                "devices": [pixel, iphone],
+                "title": "Tür",
+                "message": "Klingel",
+                "image_entity": "camera.door",
+                "priority": "high",
+                "send_text_first": True,
+            },
+            blocking=True,
+        )
+    assert len(calls) == 4
+    first, second = calls[:2], calls[2:]
+    by_first, by_second = _by_service(first), _by_service(second)
+
+    a1, a2 = by_first["mobile_app_pixel_8"], by_second["mobile_app_pixel_8"]
+    i1, i2 = by_first["mobile_app_anna_s_iphone"], by_second["mobile_app_anna_s_iphone"]
+    tag = a1["data"]["tag"]
+    assert tag.startswith("mobile_notify_")
+    assert {a2["data"]["tag"], i1["data"]["tag"], i2["data"]["tag"]} == {tag}
+
+    # first: no picture, rings normally
+    assert "image" not in a1["data"] and "alert_once" not in a1["data"]
+    assert "image" not in i1["data"]
+    assert i1["data"]["push"] == {"interruption-level": "time-sensitive"}
+    # second: picture, silent
+    assert "authSig=" in a2["data"]["image"] and a2["data"]["alert_once"] is True
+    assert a2["data"]["priority"] == "high" and a2["data"]["ttl"] == 0
+    assert i2["data"]["image"] == a2["data"]["image"]
+    assert i2["data"]["push"] == {"interruption-level": "passive", "sound": "none"}
+    assert a2["title"] == "Tür" and a2["message"] == "Klingel"
+
+
+async def test_send_text_first_keeps_tag_and_skips_without_picture(
+    hass: HomeAssistant, setup
+) -> None:
+    pixel, _, calls = setup
+    await hass.services.async_call(
+        DOMAIN,
+        "send",
+        {
+            "devices": [pixel],
+            "message": "m",
+            "tag": "doorbell",
+            "image_url": "https://example.com/a.jpg",
+            "send_text_first": True,
+        },
+        blocking=True,
+    )
+    assert [c.data["data"]["tag"] for c in calls] == ["doorbell", "doorbell"]
+    # nothing to attach -> only one message
+    await hass.services.async_call(
+        DOMAIN,
+        "send",
+        {"devices": [pixel], "message": "m", "send_text_first": True},
+        blocking=True,
+    )
+    assert len(calls) == 3
+
+
+async def test_send_text_first_failure(hass: HomeAssistant, setup) -> None:
+    from homeassistant.exceptions import HomeAssistantError
+
+    pixel, iphone, calls = setup
+
+    def boom(call):
+        raise HomeAssistantError("offline")
+
+    hass.services.async_register("notify", "mobile_app_pixel_8", boom)
+    with pytest.raises(HomeAssistantError) as err:
+        await hass.services.async_call(
+            DOMAIN,
+            "send",
+            {
+                "devices": [pixel, iphone],
+                "message": "m",
+                "image_url": "https://example.com/a.jpg",
+                "send_text_first": True,
+            },
+            blocking=True,
+        )
+    assert err.value.translation_key == "send_failed"
+    # iPhone got text and picture, the failed phone is not tried a second time
+    assert [c.service for c in calls] == ["mobile_app_anna_s_iphone"] * 2
