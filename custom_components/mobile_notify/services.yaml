@@ -1,0 +1,202 @@
+send:
+  fields:
+    devices:
+      required: true
+      selector:
+        device:
+          multiple: true
+          filter:
+            - integration: mobile_app
+    title:
+      example: "Haustür"
+      selector:
+        text:
+    message:
+      required: true
+      example: "Es hat geklingelt"
+      selector:
+        text:
+          multiline: true
+
+    attachment:
+      collapsed: true
+      fields:
+        image_entity:
+          selector:
+            entity:
+              filter:
+                - domain:
+                    - camera
+                    - image
+        snapshot:
+          default: true
+          selector:
+            boolean:
+        ios_live_view:
+          default: false
+          selector:
+            boolean:
+        media:
+          selector:
+            media:
+              accept:
+                - image/*
+                - video/*
+        image_url:
+          selector:
+            text:
+              type: url
+        video_url:
+          selector:
+            text:
+              type: url
+
+    behavior:
+      collapsed: true
+      fields:
+        priority:
+          default: normal
+          selector:
+            select:
+              translation_key: priority
+              options:
+                - low
+                - normal
+                - high
+                - critical
+        ttl:
+          selector:
+            number:
+              min: 0
+              max: 2419200
+              mode: box
+              unit_of_measurement: s
+        tag:
+          selector:
+            text:
+        group:
+          selector:
+            text:
+        url:
+          example: "/lovelace/kameras"
+          selector:
+            text:
+        timeout:
+          selector:
+            duration:
+        actions:
+          selector:
+            object:
+              multiple: true
+              label_field: title
+              description_field: action
+              translation_key: actions
+              fields:
+                action:
+                  required: true
+                  selector:
+                    text:
+                title:
+                  required: true
+                  selector:
+                    text:
+                uri:
+                  selector:
+                    text:
+                behavior:
+                  selector:
+                    select:
+                      options:
+                        - textInput
+                destructive:
+                  selector:
+                    boolean:
+                authenticationRequired:
+                  selector:
+                    boolean:
+
+    android:
+      collapsed: true
+      fields:
+        channel:
+          selector:
+            text:
+        sticky:
+          selector:
+            boolean:
+        persistent:
+          selector:
+            boolean:
+        alert_once:
+          selector:
+            boolean:
+        car_ui:
+          selector:
+            boolean:
+        visibility:
+          selector:
+            select:
+              translation_key: visibility
+              options:
+                - public
+                - private
+                - secret
+        color:
+          selector:
+            color_rgb:
+        notification_icon:
+          selector:
+            icon:
+        icon_url:
+          selector:
+            text:
+              type: url
+        vibration_pattern:
+          example: "100, 1000, 100, 1000"
+          selector:
+            text:
+
+    ios:
+      collapsed: true
+      fields:
+        subtitle:
+          selector:
+            text:
+        sound:
+          example: "default"
+          selector:
+            text:
+        badge:
+          selector:
+            number:
+              min: 0
+              max: 999
+              mode: box
+        critical_volume:
+          selector:
+            number:
+              min: 0
+              max: 1
+              step: 0.05
+              mode: slider
+
+    expert:
+      collapsed: true
+      fields:
+        data:
+          selector:
+            object:
+
+clear:
+  fields:
+    devices:
+      required: true
+      selector:
+        device:
+          multiple: true
+          filter:
+            - integration: mobile_app
+    tag:
+      required: true
+      selector:
+        text:

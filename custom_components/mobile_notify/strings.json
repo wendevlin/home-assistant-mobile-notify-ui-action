@@ -1,0 +1,228 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Mobile Notify",
+        "description": "Adds the actions „Mobile Notify: Send notification“ and „Clear notification“."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Already configured."
+    }
+  },
+  "exceptions": {
+    "unknown_device": {
+      "message": "„{device}“ is not a companion app device or notify service."
+    },
+    "not_mobile_app": {
+      "message": "{device} is not a Home Assistant companion app device."
+    },
+    "no_notify_service": {
+      "message": "{device}: action notify.{service} does not exist. Are notifications enabled in the app?"
+    },
+    "send_failed": {
+      "message": "Sending failed: {errors}"
+    },
+    "snapshot_failed": {
+      "message": "Could not get a picture from {entity}: {error}"
+    },
+    "media_failed": {
+      "message": "Could not load media {media}: {error}"
+    }
+  },
+  "selector": {
+    "priority": {
+      "options": {
+        "low": "Low (quiet)",
+        "normal": "Normal",
+        "high": "High (immediate)",
+        "critical": "Critical (ignores Do-Not-Disturb)"
+      }
+    },
+    "visibility": {
+      "options": {
+        "public": "Show everything",
+        "private": "Hide content",
+        "secret": "Hide completely"
+      }
+    },
+    "actions": {
+      "fields": {
+        "action": "Action ID",
+        "title": "Button text",
+        "uri": "Open URI",
+        "behavior": "Behaviour",
+        "destructive": "Destructive (red, iOS)",
+        "authenticationRequired": "Requires unlock (iOS)"
+      }
+    }
+  },
+  "services": {
+    "send": {
+      "name": "Send notification to phones",
+      "description": "Sends a companion app notification to one or more phones.",
+      "fields": {
+        "devices": {
+          "name": "Phones",
+          "description": "One or more devices with the Home Assistant companion app."
+        },
+        "title": {
+          "name": "Title",
+          "description": "Title of the notification."
+        },
+        "message": {
+          "name": "Message",
+          "description": "Text of the notification."
+        },
+        "image_entity": {
+          "name": "Image from entity",
+          "description": "Camera or image entity to attach."
+        },
+        "snapshot": {
+          "name": "Freeze picture",
+          "description": "On: the picture is saved at send time (shows exactly this moment). Off: the live camera image is loaded when the phone receives it."
+        },
+        "ios_live_view": {
+          "name": "iOS live view",
+          "description": "iOS: show the camera live stream when the notification is expanded."
+        },
+        "media": {
+          "name": "Image or video from media",
+          "description": "Picture or video from the media library."
+        },
+        "image_url": {
+          "name": "Image URL",
+          "description": "Picture by URL (absolute, or relative like /local/door.jpg)."
+        },
+        "video_url": {
+          "name": "Video URL",
+          "description": "Video by URL (mp4)."
+        },
+        "priority": {
+          "name": "Priority",
+          "description": "Low = quiet (iOS passive). High = delivered immediately (Android high/ttl 0, iOS time-sensitive). Critical = also when Do-Not-Disturb is on (Android alarm channel, iOS critical alert)."
+        },
+        "ttl": {
+          "name": "TTL",
+          "description": "Android: seconds the message may be held back by Firebase. 0 = deliver immediately or never."
+        },
+        "tag": {
+          "name": "Tag",
+          "description": "Notifications with the same tag replace each other; also needed for clearing."
+        },
+        "group": {
+          "name": "Group",
+          "description": "Groups notifications together."
+        },
+        "url": {
+          "name": "Open on tap",
+          "description": "Dashboard path (e.g. /lovelace/cameras), URL, or app://, entityId:… (Android)."
+        },
+        "timeout": {
+          "name": "Dismiss after",
+          "description": "Android: remove the notification automatically after this time."
+        },
+        "actions": {
+          "name": "Buttons",
+          "description": "Actionable notification buttons. Fires the event mobile_app_notification_action with the action ID."
+        },
+        "channel": {
+          "name": "Channel",
+          "description": "Android notification channel (sound/vibration settings per channel)."
+        },
+        "sticky": {
+          "name": "Sticky",
+          "description": "Do not dismiss when tapped."
+        },
+        "persistent": {
+          "name": "Persistent",
+          "description": "Cannot be swiped away (requires tag; clear with the clear action)."
+        },
+        "alert_once": {
+          "name": "Alert once",
+          "description": "Only sound/vibrate the first time for this tag."
+        },
+        "car_ui": {
+          "name": "Android Auto",
+          "description": "Also show in Android Auto."
+        },
+        "visibility": {
+          "name": "Lock screen visibility",
+          "description": "What is shown on the lock screen."
+        },
+        "color": {
+          "name": "Color",
+          "description": "Accent color of the notification."
+        },
+        "notification_icon": {
+          "name": "Status bar icon",
+          "description": "MDI icon in the status bar."
+        },
+        "icon_url": {
+          "name": "Large icon URL",
+          "description": "Picture shown as large icon."
+        },
+        "vibration_pattern": {
+          "name": "Vibration pattern",
+          "description": "Comma separated milliseconds: pause, vibrate, pause …"
+        },
+        "subtitle": {
+          "name": "Subtitle",
+          "description": "Subtitle below the title."
+        },
+        "sound": {
+          "name": "Sound",
+          "description": "Name of the notification sound (default = standard)."
+        },
+        "badge": {
+          "name": "App badge",
+          "description": "Number on the app icon."
+        },
+        "critical_volume": {
+          "name": "Critical volume",
+          "description": "Volume for critical alerts (0–1)."
+        },
+        "data": {
+          "name": "Additional data",
+          "description": "Raw `data:` for the companion app. Overrides all other fields."
+        }
+      },
+      "sections": {
+        "attachment": {
+          "name": "Image / Video",
+          "description": "Picture from a camera/image entity, media library or URL."
+        },
+        "behavior": {
+          "name": "Priority & behaviour",
+          "description": "Priority, TTL, tag, tap action, buttons …"
+        },
+        "android": {
+          "name": "Android only",
+          "description": "Ignored on iPhone/iPad."
+        },
+        "ios": {
+          "name": "iOS only",
+          "description": "Ignored on Android."
+        },
+        "expert": {
+          "name": "Expert",
+          "description": "Raw companion-app data, merged last."
+        }
+      }
+    },
+    "clear": {
+      "name": "Clear notification",
+      "description": "Removes a previously sent notification (by tag) from the phones.",
+      "fields": {
+        "devices": {
+          "name": "Phones",
+          "description": "One or more devices with the Home Assistant companion app."
+        },
+        "tag": {
+          "name": "Tag",
+          "description": "Tag of the notification to remove."
+        }
+      }
+    }
+  }
+}

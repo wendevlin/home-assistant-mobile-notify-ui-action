@@ -1,0 +1,228 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Mobile Notify",
+        "description": "Fügt die Aktionen „Mobile Notify: Benachrichtigung senden“ und „Benachrichtigung entfernen“ hinzu."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Bereits eingerichtet."
+    }
+  },
+  "exceptions": {
+    "unknown_device": {
+      "message": "„{device}“ ist kein Companion-App-Gerät und kein Notify-Dienst."
+    },
+    "not_mobile_app": {
+      "message": "{device} ist kein Home Assistant Companion-App-Gerät."
+    },
+    "no_notify_service": {
+      "message": "{device}: Aktion notify.{service} existiert nicht. Sind Benachrichtigungen in der App aktiviert?"
+    },
+    "send_failed": {
+      "message": "Senden fehlgeschlagen: {errors}"
+    },
+    "snapshot_failed": {
+      "message": "Konnte kein Bild von {entity} holen: {error}"
+    },
+    "media_failed": {
+      "message": "Medium {media} konnte nicht geladen werden: {error}"
+    }
+  },
+  "selector": {
+    "priority": {
+      "options": {
+        "low": "Niedrig (leise)",
+        "normal": "Normal",
+        "high": "Hoch (sofort)",
+        "critical": "Kritisch (ignoriert Nicht stören)"
+      }
+    },
+    "visibility": {
+      "options": {
+        "public": "Alles anzeigen",
+        "private": "Inhalt verbergen",
+        "secret": "Ganz verbergen"
+      }
+    },
+    "actions": {
+      "fields": {
+        "action": "Aktions-ID",
+        "title": "Button-Text",
+        "uri": "URI öffnen",
+        "behavior": "Verhalten",
+        "destructive": "Destruktiv (rot, iOS)",
+        "authenticationRequired": "Entsperren nötig (iOS)"
+      }
+    }
+  },
+  "services": {
+    "send": {
+      "name": "Benachrichtigung an Handys senden",
+      "description": "Sendet eine Companion-App-Benachrichtigung an ein oder mehrere Handys.",
+      "fields": {
+        "devices": {
+          "name": "Handys",
+          "description": "Ein oder mehrere Geräte mit der Home Assistant Companion App."
+        },
+        "title": {
+          "name": "Titel",
+          "description": "Titel der Benachrichtigung."
+        },
+        "message": {
+          "name": "Nachricht",
+          "description": "Text der Benachrichtigung."
+        },
+        "image_entity": {
+          "name": "Bild von Entität",
+          "description": "Kamera- oder Bild-Entität, die angehängt wird."
+        },
+        "snapshot": {
+          "name": "Bild einfrieren",
+          "description": "An: Das Bild wird beim Senden gespeichert (zeigt genau diesen Moment). Aus: Das Live-Kamerabild wird geladen, wenn das Handy die Nachricht empfängt."
+        },
+        "ios_live_view": {
+          "name": "iOS Live-Ansicht",
+          "description": "iOS: Kamera-Livestream beim Aufklappen der Benachrichtigung anzeigen."
+        },
+        "media": {
+          "name": "Bild oder Video aus Medien",
+          "description": "Bild oder Video aus der Medienbibliothek."
+        },
+        "image_url": {
+          "name": "Bild-URL",
+          "description": "Bild per URL (absolut oder relativ wie /local/tuer.jpg)."
+        },
+        "video_url": {
+          "name": "Video-URL",
+          "description": "Video per URL (mp4)."
+        },
+        "priority": {
+          "name": "Priorität",
+          "description": "Niedrig = leise (iOS passiv). Hoch = sofort zustellen (Android high/TTL 0, iOS zeitkritisch). Kritisch = auch bei Nicht stören (Android Alarm-Kanal, iOS kritischer Hinweis)."
+        },
+        "ttl": {
+          "name": "TTL",
+          "description": "Android: Sekunden, die Firebase die Nachricht zurückhalten darf. 0 = sofort oder gar nicht."
+        },
+        "tag": {
+          "name": "Tag",
+          "description": "Benachrichtigungen mit gleichem Tag ersetzen sich; wird auch zum Entfernen gebraucht."
+        },
+        "group": {
+          "name": "Gruppe",
+          "description": "Fasst Benachrichtigungen zusammen."
+        },
+        "url": {
+          "name": "Beim Antippen öffnen",
+          "description": "Dashboard-Pfad (z. B. /lovelace/kameras), URL oder app://, entityId:… (Android)."
+        },
+        "timeout": {
+          "name": "Ausblenden nach",
+          "description": "Android: Benachrichtigung nach dieser Zeit automatisch entfernen."
+        },
+        "actions": {
+          "name": "Buttons",
+          "description": "Buttons in der Benachrichtigung. Löst das Event mobile_app_notification_action mit der Aktions-ID aus."
+        },
+        "channel": {
+          "name": "Kanal",
+          "description": "Android-Benachrichtigungskanal (Ton/Vibration pro Kanal einstellbar)."
+        },
+        "sticky": {
+          "name": "Bleibt nach Antippen",
+          "description": "Wird beim Antippen nicht entfernt."
+        },
+        "persistent": {
+          "name": "Dauerhaft",
+          "description": "Kann nicht weggewischt werden (braucht Tag; entfernen mit „Benachrichtigung entfernen“)."
+        },
+        "alert_once": {
+          "name": "Nur einmal alarmieren",
+          "description": "Ton/Vibration nur beim ersten Mal für diesen Tag."
+        },
+        "car_ui": {
+          "name": "Android Auto",
+          "description": "Auch in Android Auto anzeigen."
+        },
+        "visibility": {
+          "name": "Sperrbildschirm",
+          "description": "Was auf dem Sperrbildschirm angezeigt wird."
+        },
+        "color": {
+          "name": "Farbe",
+          "description": "Akzentfarbe der Benachrichtigung."
+        },
+        "notification_icon": {
+          "name": "Statusleisten-Icon",
+          "description": "MDI-Icon in der Statusleiste."
+        },
+        "icon_url": {
+          "name": "Großes Icon (URL)",
+          "description": "Bild als großes Icon."
+        },
+        "vibration_pattern": {
+          "name": "Vibrationsmuster",
+          "description": "Millisekunden, kommagetrennt: Pause, Vibration, Pause …"
+        },
+        "subtitle": {
+          "name": "Untertitel",
+          "description": "Untertitel unter dem Titel."
+        },
+        "sound": {
+          "name": "Ton",
+          "description": "Name des Benachrichtigungstons (default = Standard)."
+        },
+        "badge": {
+          "name": "App-Badge",
+          "description": "Zahl am App-Icon."
+        },
+        "critical_volume": {
+          "name": "Lautstärke kritisch",
+          "description": "Lautstärke für kritische Hinweise (0–1)."
+        },
+        "data": {
+          "name": "Zusätzliche Daten",
+          "description": "Rohe `data:` für die Companion App. Überschreibt alle anderen Felder."
+        }
+      },
+      "sections": {
+        "attachment": {
+          "name": "Bild / Video",
+          "description": "Bild von Kamera-/Bild-Entität, Medienbibliothek oder URL."
+        },
+        "behavior": {
+          "name": "Priorität & Verhalten",
+          "description": "Priorität, TTL, Tag, Aktion beim Antippen, Buttons …"
+        },
+        "android": {
+          "name": "Nur Android",
+          "description": "Wird auf iPhone/iPad ignoriert."
+        },
+        "ios": {
+          "name": "Nur iOS",
+          "description": "Wird auf Android ignoriert."
+        },
+        "expert": {
+          "name": "Experte",
+          "description": "Rohe Companion-App-Daten, werden zuletzt eingemischt."
+        }
+      }
+    },
+    "clear": {
+      "name": "Benachrichtigung entfernen",
+      "description": "Entfernt eine zuvor gesendete Benachrichtigung (per Tag) von den Handys.",
+      "fields": {
+        "devices": {
+          "name": "Handys",
+          "description": "Ein oder mehrere Geräte mit der Home Assistant Companion App."
+        },
+        "tag": {
+          "name": "Tag",
+          "description": "Tag der Benachrichtigung, die entfernt werden soll."
+        }
+      }
+    }
+  }
+}
