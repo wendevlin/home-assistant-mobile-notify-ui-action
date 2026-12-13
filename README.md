@@ -1,3 +1,5 @@
+<img src="custom_components/mobile_notify/brand/icon.png" width="96" align="right" alt="">
+
 # Mobile Notify
 
 Send Home Assistant Companion App notifications to one or more phones, **set up entirely in the UI**: pick phones, attach a camera picture or video, choose a priority, add buttons. No YAML `data:` needed.
